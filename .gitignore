@@ -1,3 +1,5 @@
-*.exe
-*.o
+
+build-vcpkg/
 build/
+.vscode/
+*.exe

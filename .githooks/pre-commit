@@ -1,0 +1,32 @@
+#!/bin/sh
+
+echo "================================"
+echo " Executando verificacoes..."
+echo "================================"
+
+echo "[1/3] Verificando formatacao..."
+clang-format --dry-run --Werror main.c
+
+if [ $? -ne 0 ]; then
+    echo "ERRO: Formato incorreto. Commit bloqueado."
+    exit 1
+fi
+
+echo "[2/3] Executando clang-tidy..."
+clang-tidy -p build-vcpkg --warnings-as-errors='*' main.c
+
+if [ $? -ne 0 ]; then
+    echo "ERRO: Problemas encontrados. Commit bloqueado."
+    exit 1
+fi
+
+echo "[3/3] Verificando alteracoes..."
+git diff --cached --check
+
+if [ $? -ne 0 ]; then
+    echo "ERRO: Problemas no diff. Commit bloqueado."
+    exit 1
+fi
+
+echo "Todas as verificacoes passaram!"
+exit 0
